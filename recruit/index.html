@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>입사지원 · 인재지원센터</title>
+<meta name="description" content="구직자 입사지원 화면과 대표님 관리자 화면을 한 번에 체험하는 채용 데모입니다.">
+<meta name="theme-color" content="#0E1B33">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230E1B33'/%3E%3Cpath d='M9 22V10h3.2l3.8 7 3.8-7H23v12h-3v-7.2L16.6 22h-1.2L12 14.8V22z' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:'P';src:url('../fonts/Pretendard-Regular.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'P';src:url('../fonts/Pretendard-Medium.woff2') format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:'P';src:url('../fonts/Pretendard-SemiBold.woff2') format('woff2');font-weight:600;font-display:swap}
+@font-face{font-family:'P';src:url('../fonts/Pretendard-Bold.woff2') format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:'P';src:url('../fonts/Pretendard-ExtraBold.woff2') format('woff2');font-weight:800;font-display:swap}
+
+:root{
+  --navy:#0E1B33; --navy-2:#16233D;
+  --blue:#2B62E8; --blue-dark:#2454C9; --blue-soft:#EEF3FE; --blue-line:#D8E3FD;
+  --ink:#101B2D; --ink-2:#3C4A61; --muted:#6C788C; --muted-2:#8A95A8;
+  --line:#E4E8EF; --line-2:#EEF1F6;
+  --bg:#F4F6FA; --card:#FFFFFF;
+  --red:#D93A3A; --green:#0E7A4E; --amber:#9A6200; --purple:#5B3BC4;
+  --r-card:20px; --r-md:14px; --r-sm:11px;
+  --shadow-card:0 1px 2px rgba(16,32,64,.04), 0 18px 36px -30px rgba(16,32,64,.5);
+  --shadow-pop:0 18px 44px -18px rgba(14,27,51,.38);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:'P',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  background:var(--bg); color:var(--ink); font-size:15px; line-height:1.5;
+  letter-spacing:-.012em; -webkit-font-smoothing:antialiased;
+  min-height:100vh; overflow-x:hidden;
+}
+body.lock{overflow:hidden}
+button{font-family:inherit}
+a{color:inherit}
+svg{display:block}
+::selection{background:#CFDDFB;color:#12244A}
+
+/* ---------- top bar ---------- */
+.topbar{
+  position:sticky; top:0; z-index:60;
+  background:rgba(255,255,255,.94);
+  -webkit-backdrop-filter:saturate(1.4) blur(14px); backdrop-filter:saturate(1.4) blur(14px);
+  border-bottom:1px solid var(--line);
+}
+.tb-in{max-width:1100px;margin:0 auto;padding:10px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.brand{display:flex;align-items:center;gap:9px;flex:1 1 auto;min-width:0}
+.logo{
+  width:34px;height:34px;flex:none;border-radius:10px;
+  background:linear-gradient(150deg,#3F7DF7,#2454C9);
+  display:grid;place-items:center;color:#fff;
+  box-shadow:0 6px 14px -8px rgba(43,98,232,.9), inset 0 1px 0 rgba(255,255,255,.28);
+}
+.logo svg{width:18px;height:18px}
+.btext{min-width:0}
+.btext b{display:block;font-size:14.5px;font-weight:800;letter-spacing:-.02em;color:var(--navy);line-height:1.2;white-space:nowrap}
+.btext i{display:block;font-style:normal;font-size:10.5px;font-weight:500;color:var(--muted-2);letter-spacing:.01em;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.preview-badge{
+  order:2;flex:none;display:inline-flex;align-items:center;gap:6px;
+  height:28px;padding:0 11px;border-radius:999px;
+  background:var(--blue-soft);border:1px solid var(--blue-line);color:#22509F;
+  font-size:11px;font-weight:700;letter-spacing:-.01em;
+}
+.preview-badge:before{content:'';width:6px;height:6px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 3px #DCE7FD}
+.seg{
+  order:3;flex:1 0 100%;display:grid;grid-template-columns:1fr 1fr;gap:4px;
+  background:#EDF0F6;border:1px solid #E3E7EF;border-radius:13px;padding:4px;
+  box-shadow:inset 0 1px 2px rgba(16,32,64,.04);
+}
+.seg-btn{
+  appearance:none;border:0;background:transparent;border-radius:9px;
+  height:40px;display:flex;align-items:center;justify-content:center;gap:6px;
+  font-size:12.5px;font-weight:700;color:var(--muted);letter-spacing:-.02em;
+  cursor:pointer;transition:background .16s,color .16s,box-shadow .16s;white-space:nowrap;
+}
+.seg-btn svg{width:14px;height:14px;opacity:.75}
+.seg-btn:hover{color:var(--navy)}
+.seg-btn.on{background:#fff;color:var(--navy);box-shadow:0 2px 8px -2px rgba(16,32,64,.22),0 0 0 1px rgba(16,32,64,.05)}
+.seg-btn.on svg{color:var(--blue);opacity:1}
+
+/* ---------- layout ---------- */
+main{padding:20px 16px 60px}
+.wrap{max-width:560px;margin:0 auto}
+.wrap-admin{max-width:1100px;margin:0 auto}
+.view{display:none}
+.view.on{display:block;animation:fadeUp .26s ease-out both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+@media(min-width:760px){
+  .tb-in{padding:11px 24px;flex-wrap:nowrap;gap:14px}
+  .brand{flex:0 0 auto}
+  .btext b{font-size:15px}
+  .preview-badge{order:0;margin-left:auto;height:30px;font-size:11.5px;padding:0 12px}
+  .seg{order:0;flex:0 0 392px;margin-left:0}
+  .seg-btn{height:42px;font-size:13px}
+  main{padding:30px 24px 72px}
+  .wrap{max-width:600px}
+}
+
+/* ---------- headings ---------- */
+.eyebrow{display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:700;letter-spacing:.13em;color:var(--blue);text-transform:uppercase}
+.eyebrow:before{content:'';width:16px;height:1.5px;background:var(--blue);opacity:.55}
+h1{font-size:26px;font-weight:800;letter-spacing:-.035em;color:var(--navy);line-height:1.24;margin-top:9px}
+.hero p{margin-top:9px;font-size:13.5px;color:var(--muted);line-height:1.62;word-break:keep-all}
+@media(min-width:760px){h1{font-size:30px}}
+
+/* ---------- demo note ---------- */
+.note{
+  display:flex;gap:10px;align-items:flex-start;
+  margin:16px 0;padding:12px 14px;border-radius:13px;
+  background:#EEF3FE;border:1px solid #DCE7FD;
+  font-size:12px;line-height:1.62;color:#2F4C7D;word-break:keep-all;
+}
+.note svg{width:16px;height:16px;flex:none;margin-top:1px;color:#2B62E8}
+.note b{font-weight:700;color:#1F3E70}
+
+/* ---------- form card ---------- */
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);
+  padding:18px 16px;box-shadow:var(--shadow-card);
+}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:14px;border-bottom:1px solid var(--line-2)}
+.card-h h2{font-size:16px;font-weight:800;letter-spacing:-.025em;color:var(--navy)}
+.hint{font-size:11px;font-weight:600;color:var(--muted-2);display:inline-flex;align-items:center;gap:3px}
+.hint i{font-style:normal;color:#E04B4B;font-size:12px}
+.group{padding:18px 0;border-top:1px solid var(--line-2)}
+.card-h + .group{border-top:0;padding-top:16px}
+.group:last-child{padding-bottom:2px}
+.group-t{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:700;letter-spacing:.09em;color:#8B95A8;margin-bottom:14px}
+.group-t:before{content:'';width:3px;height:11px;border-radius:2px;background:#C3D3F2}
+.field{margin-bottom:18px}
+.field:last-child{margin-bottom:0}
+.label{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:600;color:var(--ink-2);margin-bottom:8px;letter-spacing:-.015em}
+.req{color:#E04B4B;font-size:12px;font-weight:700;line-height:1}
+.opt{font-size:11px;font-weight:500;color:var(--muted-2);margin-left:1px}
+
+.text{
+  display:block;width:100%;height:50px;padding:0 14px;
+  border:1px solid var(--line);border-radius:12px;background:#FBFCFE;
+  font-family:inherit;font-size:15px;font-weight:500;color:var(--ink);
+  letter-spacing:-.01em;transition:border-color .16s,background .16s,box-shadow .16s;
+  -webkit-appearance:none;appearance:none;
+}
+.text::placeholder{color:#A9B3C4;font-weight:400}
+.text:hover{border-color:#D3DAE6}
+.text:focus{outline:0;border-color:var(--blue);background:#fff;box-shadow:0 0 0 3px rgba(43,98,232,.13)}
+textarea.text{height:auto;min-height:104px;padding:13px 14px;line-height:1.62;resize:vertical}
+.input-wrap{position:relative}
+.input-wrap .text{padding-right:42px}
+.suffix{position:absolute;right:15px;top:50%;transform:translateY(-50%);font-size:13.5px;font-weight:600;color:var(--muted-2);pointer-events:none}
+.field.err .text,.field.err textarea.text{border-color:#E66A6A;background:#FFF8F8}
+.field.err .text:focus{box-shadow:0 0 0 3px rgba(217,58,58,.12)}
+.err-msg{display:none;margin-top:6px;font-size:12px;font-weight:500;color:var(--red);letter-spacing:-.01em}
+.field.err .err-msg{display:block}
+.err-msg.show{display:block}
+
+/* pills */
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{
+  appearance:none;flex:1 1 auto;min-width:82px;height:48px;padding:0 12px;
+  border:1px solid var(--line);border-radius:12px;background:#fff;
+  font-size:14px;font-weight:600;color:var(--ink-2);letter-spacing:-.02em;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  cursor:pointer;transition:.15s;
+}
+.pill:hover{border-color:#C8D3E4;background:#FAFBFE}
+.pill.on{border-color:var(--blue);background:var(--blue-soft);color:#1F4FBF;box-shadow:inset 0 0 0 1px var(--blue)}
+.pill.on:before{content:'';width:6px;height:6px;border-radius:50%;background:var(--blue)}
+.pills.two .pill{flex:1 1 calc(50% - 4px)}
+.pills.chips .pill{height:44px;font-size:13px;min-width:0;padding:0 13px;flex:0 1 auto;border-radius:999px;color:#4A5770;background:#FAFBFE}
+.pills.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pills.grid2 .pill{width:100%;flex:none;min-width:0;height:44px;padding:0 8px;font-size:12.5px;letter-spacing:-.03em}
+.pills.chips .pill.on{color:#1F4FBF;background:var(--blue-soft)}
+.pills.chips .pill.on:before{display:none}
+.field.err .pills .pill{border-color:#EFC9C9}
+
+/* career tags */
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:9px}
+.tag{
+  appearance:none;height:38px;padding:0 13px;border-radius:999px;
+  border:1px dashed #D5DDEA;background:#FAFBFE;color:#5A6780;
+  font-size:12.5px;font-weight:600;letter-spacing:-.01em;cursor:pointer;
+  display:inline-flex;align-items:center;gap:5px;transition:.15s;
+}
+.tag:hover{border-color:#B9C7DE;background:#F5F8FD;color:#33415A}
+.tag:before{content:'+';font-weight:700;font-size:13px;color:#93A2BA;line-height:1}
+.tag.on{border-style:solid;border-color:#BFD3F8;background:#EEF3FE;color:#1F4FBF}
+.tag.on:before{content:'✓';color:#2B62E8;font-size:11px}
+.help{font-size:11.5px;color:var(--muted-2);margin-top:7px;letter-spacing:-.01em}
+
+/* consent */
+.card-agree{margin-top:12px;padding:16px}
+.agree{display:flex;gap:11px;align-items:flex-start;padding:14px;border:1px solid var(--line);border-radius:13px;background:#FBFCFE;cursor:pointer;transition:.15s}
+.agree:hover{border-color:#D3DAE6;background:#FAFBFE}
+.agree input{
+  appearance:none;-webkit-appearance:none;flex:none;width:22px;height:22px;margin-top:1px;
+  border:1.5px solid #C9D2E0;border-radius:7px;background:#fff;cursor:pointer;transition:.15s;
+}
+.agree input:checked{border-color:var(--blue);background:var(--blue) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7'/%3E%3C/svg%3E") center/14px no-repeat}
+.agree input:focus-visible{outline:2px solid #9BBAF8;outline-offset:2px}
+.agree-t{min-width:0}
+.agree-t b{display:block;font-size:13.5px;font-weight:700;color:var(--ink);letter-spacing:-.02em}
+.agree-t i{display:block;font-style:normal;font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.5}
+.policy-toggle{
+  appearance:none;border:0;background:transparent;color:#4A6DA8;
+  font-size:12px;font-weight:600;letter-spacing:-.01em;cursor:pointer;
+  display:flex;align-items:center;min-height:40px;gap:4px;padding:8px 2px 2px;margin-top:2px;
+}
+.policy-toggle svg{width:12px;height:12px;transition:transform .18s}
+.policy-toggle[aria-expanded="true"] svg{transform:rotate(180deg)}
+.policy{
+  margin-top:6px;padding:13px 14px;border-radius:11px;background:#F7F9FC;border:1px solid var(--line-2);
+  font-size:11.5px;line-height:1.72;color:#5B6879;
+}
+.policy b{font-weight:700;color:#3C4A61}
+#consentErr{padding-left:2px}
+
+.submit{
+  display:block;width:100%;height:56px;margin-top:16px;border:0;border-radius:14px;
+  background:linear-gradient(180deg,#3A72F0,#2454C9);
+  color:#fff;font-family:inherit;font-size:16px;font-weight:700;letter-spacing:-.02em;
+  box-shadow:0 12px 26px -12px rgba(43,98,232,.8), inset 0 1px 0 rgba(255,255,255,.22);
+  cursor:pointer;transition:transform .12s,box-shadow .18s,filter .18s;
+}
+.submit:hover{filter:brightness(1.04);box-shadow:0 16px 30px -12px rgba(43,98,232,.85), inset 0 1px 0 rgba(255,255,255,.22)}
+.submit:active{transform:translateY(1px) scale(.996)}
+.form-foot{margin-top:12px;text-align:center;font-size:11.5px;color:var(--muted-2);line-height:1.6}
+
+/* ---------- admin ---------- */
+.ahead{padding-bottom:2px}
+.ahead p{margin-top:8px;font-size:13px;color:var(--muted);line-height:1.6;word-break:keep-all}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:18px 0 16px}
+.kpi{
+  position:relative;overflow:hidden;background:#fff;border:1px solid var(--line);
+  border-radius:16px;padding:14px 14px 13px;box-shadow:var(--shadow-card);
+}
+.kpi .l{font-size:11.5px;font-weight:600;color:var(--muted);letter-spacing:-.01em;display:flex;align-items:center;gap:5px}
+.kpi .n{margin-top:6px;font-size:26px;font-weight:800;letter-spacing:-.045em;color:var(--navy);font-variant-numeric:tabular-nums;line-height:1.05;display:flex;align-items:baseline;gap:3px}
+.kpi .n em{font-style:normal;font-size:12.5px;font-weight:700;color:var(--muted-2);letter-spacing:0}
+.kpi.accent{background:linear-gradient(158deg,#1B2C4C,#0E1B33 70%);border-color:transparent}
+.kpi.accent .l{color:rgba(255,255,255,.62)}
+.kpi.accent .n{color:#fff}
+.kpi.accent .n em{color:rgba(255,255,255,.5)}
+.kpi.accent:after{
+  content:'';position:absolute;right:-34px;bottom:-42px;width:110px;height:110px;border-radius:50%;
+  background:radial-gradient(circle at 50% 50%,rgba(63,125,247,.38),rgba(63,125,247,0) 68%);
+  pointer-events:none;
+}
+.kpi .bar{position:absolute;left:14px;right:14px;bottom:0;height:2.5px;border-radius:2px 2px 0 0;background:var(--blue);opacity:.16}
+.kpi.k2 .bar{background:#2B62E8}
+.kpi.k3 .bar{background:#7A5AF0}
+.kpi.k4 .bar{background:#12A06A}
+
+.tools{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}
+.tools-top{display:flex;flex-direction:column;gap:9px}
+.search{position:relative;flex:1;min-width:0}
+.search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:17px;height:17px;color:#93A0B4;pointer-events:none}
+.search input{
+  width:100%;height:48px;padding:0 14px 0 41px;border:1px solid var(--line);border-radius:13px;
+  background:#fff;font-family:inherit;font-size:14px;color:var(--ink);letter-spacing:-.015em;
+  box-shadow:0 1px 2px rgba(16,32,64,.03);transition:.16s;
+}
+.search input::placeholder{color:#A5B0C2;font-size:13.5px}
+.search input:focus{outline:0;border-color:var(--blue);box-shadow:0 0 0 3px rgba(43,98,232,.12)}
+.csv-btn{
+  appearance:none;height:48px;padding:0 15px;border:1px solid #CFDBEE;border-radius:13px;
+  background:#fff;color:#24406B;font-family:inherit;font-size:13px;font-weight:700;letter-spacing:-.015em;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;
+  transition:.15s;box-shadow:0 1px 2px rgba(16,32,64,.04);white-space:nowrap;
+}
+.csv-btn svg{width:16px;height:16px;color:#2B62E8}
+.csv-btn:hover{background:#F7FAFF;border-color:#B9CBEA;color:#16325C}
+.csv-btn:active{transform:translateY(1px)}
+
+.filters{display:flex;flex-wrap:wrap;gap:7px;padding:2px 0 1px}
+.chip{
+  appearance:none;flex:none;height:38px;padding:0 13px;border-radius:999px;
+  border:1px solid var(--line);background:#fff;color:var(--ink-2);
+  font-family:inherit;font-size:12.5px;font-weight:600;letter-spacing:-.015em;
+  display:inline-flex;align-items:center;gap:6px;cursor:pointer;transition:.15s;white-space:nowrap;
+}
+.chip .c{font-size:11px;font-weight:700;color:#7A8598;background:#F0F3F8;border-radius:999px;padding:1.5px 6px;font-variant-numeric:tabular-nums;line-height:1.35}
+.chip:hover{border-color:#C9D4E6;background:#FAFBFE}
+.chip.on{background:var(--navy);border-color:var(--navy);color:#fff;box-shadow:0 6px 14px -8px rgba(14,27,51,.7)}
+.chip.on .c{background:rgba(255,255,255,.18);color:#fff}
+
+.list-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 10px;padding:0 2px}
+.list-head h2{font-size:14px;font-weight:800;letter-spacing:-.02em;color:var(--navy);display:flex;align-items:center;gap:7px}
+.list-head h2 span{font-size:12px;font-weight:700;color:var(--muted);background:#fff;border:1px solid var(--line);border-radius:999px;padding:2px 8px;font-variant-numeric:tabular-nums}
+.sort{font-size:11.5px;color:var(--muted-2);font-weight:500}
+
+.list{display:grid;gap:11px}
+.acard{
+  position:relative;background:#fff;border:1px solid var(--line);border-radius:17px;
+  padding:15px 15px 14px;box-shadow:var(--shadow-card);transition:border-color .2s,box-shadow .2s,transform .2s;
+}
+@media(hover:hover){.acard:hover{border-color:#CFDAEA;transform:translateY(-1px);box-shadow:0 1px 2px rgba(16,32,64,.04),0 22px 40px -28px rgba(16,32,64,.55)}}
+.acard.new{border-color:#9DBBF9;animation:ring 2.2s ease-out 2}
+@keyframes ring{0%{box-shadow:0 0 0 0 rgba(43,98,232,.42),var(--shadow-card)}70%{box-shadow:0 0 0 12px rgba(43,98,232,0),var(--shadow-card)}100%{box-shadow:0 0 0 0 rgba(43,98,232,0),var(--shadow-card)}}
+.ac-top{display:flex;align-items:flex-start;gap:10px}
+.ava{
+  width:40px;height:40px;flex:none;border-radius:13px;display:grid;place-items:center;
+  background:linear-gradient(155deg,#EDF3FE,#DDE8FB);color:#2A529C;
+  font-size:15px;font-weight:800;letter-spacing:-.02em;border:1px solid #DCE7FB;
+}
+.ac-id{flex:1;min-width:0;padding-top:1px}
+.ac-name{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:800;letter-spacing:-.025em;color:var(--navy);line-height:1.3;min-width:0}
+.ac-name span{font-size:11.5px;font-weight:600;color:var(--muted);letter-spacing:-.01em;white-space:nowrap;flex:none}
+.ac-time{display:flex;align-items:center;gap:6px;margin-top:3px;font-size:11px;color:var(--muted-2);font-weight:500;font-variant-numeric:tabular-nums}
+.fresh{
+  display:inline-flex;align-items:center;height:18px;padding:0 7px;border-radius:999px;
+  background:#FFF1E6;color:#B4560E;font-size:10px;font-weight:700;letter-spacing:-.01em;
+}
+.st-wrap{position:relative;flex:none}
+.st{
+  appearance:none;display:inline-flex;align-items:center;gap:5px;height:29px;padding:0 9px;
+  border-radius:999px;border:1px solid transparent;
+  font-family:inherit;font-size:11px;font-weight:700;letter-spacing:-.02em;
+  cursor:pointer;transition:.15s;white-space:nowrap;
+}
+.st:before{content:'';width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.9}
+.st svg{width:10px;height:10px;opacity:.6}
+.st:hover{filter:brightness(.97)}
+.st.s-new{background:#EEF3FE;color:#2454C9}
+.st.s-review{background:#FFF6E6;color:#9A6200}
+.st.s-int{background:#F2EEFE;color:#5B3BC4}
+.st.s-hire{background:#E7F7F0;color:#0E7A4E}
+.menu{
+  position:absolute;right:0;top:35px;z-index:30;min-width:152px;padding:6px;
+  background:#fff;border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow-pop);
+  display:none;
+}
+.menu.open{display:block;animation:pop .14s ease-out both}
+@keyframes pop{from{opacity:0;transform:translateY(-4px) scale(.98)}to{opacity:1;transform:none}}
+.menu button{
+  appearance:none;display:flex;align-items:center;gap:8px;width:100%;height:38px;padding:0 10px;
+  border:0;border-radius:8px;background:transparent;color:var(--ink-2);
+  font-family:inherit;font-size:12.5px;font-weight:600;letter-spacing:-.015em;cursor:pointer;text-align:left;
+}
+.menu button:hover{background:#F4F7FC}
+.menu button.sel{background:#EEF3FE;color:#1F4FBF}
+.menu .dot{width:7px;height:7px;border-radius:50%;flex:none}
+.dot.d-new{background:#2B62E8}.dot.d-review{background:#E39B1B}.dot.d-int{background:#7A5AF0}.dot.d-hire{background:#12A06A}
+
+.ac-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.ac-fields div{background:#F7F9FC;border:1px solid #EDF1F7;border-radius:11px;padding:9px 11px;min-width:0}
+.ac-fields span{display:block;font-size:10.5px;font-weight:600;color:var(--muted-2);letter-spacing:-.01em}
+.ac-fields b{display:block;margin-top:2px;font-size:12.5px;font-weight:700;color:#23324A;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ac-career{
+  margin-top:10px;padding-left:1px;font-size:12.5px;line-height:1.6;color:#4B586E;
+  letter-spacing:-.015em;word-break:keep-all;overflow-wrap:anywhere;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
+}
+.ac-career span{color:#96A0B2;font-weight:600;font-size:10.5px;letter-spacing:.02em;margin-right:6px}
+.ac-actions{display:flex;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line-2)}
+.act{
+  flex:1;height:44px;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  font-size:12.5px;font-weight:700;letter-spacing:-.015em;text-decoration:none;transition:.15s;
+}
+.act svg{width:15px;height:15px}
+.act.call{background:var(--navy);color:#fff;box-shadow:0 8px 16px -12px rgba(14,27,51,.9)}
+.act.call:hover{background:#18294A}
+.act.sms{background:#fff;border:1px solid #D5DEEC;color:#2B4470}
+.act.sms:hover{background:#F7FAFF;border-color:#BFCFE6}
+
+.empty{
+  text-align:center;padding:44px 20px;background:#fff;border:1px dashed #D8E0EC;border-radius:17px;
+}
+.empty .e-ic{width:46px;height:46px;border-radius:14px;background:#F2F6FD;color:#7E9AC8;display:grid;place-items:center;margin:0 auto 12px}
+.empty b{display:block;font-size:14px;font-weight:700;color:#33415A}
+.empty p{margin-top:5px;font-size:12.5px;color:var(--muted);line-height:1.6}
+.empty button{margin-top:14px;height:38px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:#fff;font-family:inherit;font-size:12.5px;font-weight:600;color:var(--ink-2);cursor:pointer}
+.empty button:hover{border-color:#C9D4E6;background:#FAFBFE}
+
+.afoot{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:22px;font-size:11px;color:#98A2B3;flex-wrap:wrap}
+.afoot button{appearance:none;border:0;background:transparent;color:#7A8699;font-family:inherit;font-size:11px;text-decoration:underline;text-underline-offset:2px;cursor:pointer;padding:2px}
+.afoot button:hover{color:#33415A}
+
+/* ---------- modal ---------- */
+.overlay{
+  position:fixed;inset:0;z-index:100;padding:20px;
+  background:rgba(9,18,33,.52);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
+  display:none;align-items:center;justify-content:center;
+}
+.overlay.open{display:flex;animation:fadeIn .18s ease-out both}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal{
+  width:100%;max-width:410px;background:#fff;border-radius:22px;
+  padding:26px 20px 16px;text-align:center;box-shadow:0 40px 80px -30px rgba(0,0,0,.55);
+  animation:modalIn .24s cubic-bezier(.2,.9,.3,1.1) both;
+}
+@keyframes modalIn{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+.check{
+  width:62px;height:62px;border-radius:50%;margin:0 auto 15px;
+  background:linear-gradient(160deg,#E9F7F0,#D8F0E4);color:#0E7A4E;
+  display:grid;place-items:center;border:1px solid #CBEBDC;
+  box-shadow:0 10px 24px -16px rgba(14,122,78,.7);
+}
+.check svg{width:28px;height:28px}
+.modal h2{font-size:19px;font-weight:800;letter-spacing:-.03em;color:var(--navy)}
+.modal .m-sub{margin-top:7px;font-size:12.5px;color:var(--muted);line-height:1.6;word-break:keep-all}
+.m-sum{display:flex;gap:8px;margin:18px 0 18px;text-align:left}
+.m-sum div{flex:1;min-width:0;background:#F7F9FC;border:1px solid #EDF1F7;border-radius:12px;padding:10px 12px}
+.m-sum span{display:block;font-size:10.5px;font-weight:600;color:var(--muted-2)}
+.m-sum b{display:block;margin-top:2px;font-size:13px;font-weight:700;color:#23324A;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m-primary{
+  display:block;width:100%;min-height:52px;padding:12px 14px;border:0;border-radius:13px;
+  background:linear-gradient(180deg,#3A72F0,#2454C9);color:#fff;
+  font-family:inherit;font-size:13.5px;font-weight:700;line-height:1.42;letter-spacing:-.02em;
+  cursor:pointer;box-shadow:0 12px 24px -14px rgba(43,98,232,.9);
+}
+.m-primary:hover{filter:brightness(1.04)}
+.m-ghost{
+  display:block;width:100%;height:44px;margin-top:4px;border:0;background:transparent;
+  font-family:inherit;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;border-radius:11px;
+}
+.m-ghost:hover{background:#F5F7FB;color:var(--ink-2)}
+
+/* ---------- toast ---------- */
+#toast{
+  position:fixed;left:50%;bottom:22px;z-index:120;transform:translate(-50%,14px);
+  max-width:calc(100vw - 32px);padding:11px 17px;border-radius:999px;
+  background:#0E1B33;color:#fff;font-size:12.5px;font-weight:600;letter-spacing:-.015em;
+  box-shadow:0 18px 40px -16px rgba(0,0,0,.6);
+  opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;
+}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media(min-width:760px){
+  .kpis{grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0 18px}
+  .kpi{padding:16px 16px 15px}
+  .kpi .n{font-size:30px}
+  .tools-top{flex-direction:row;align-items:center;gap:10px}
+  .search input{height:50px}
+  .csv-btn{height:50px;padding:0 17px;font-size:13.5px}
+  .list{grid-template-columns:1fr 1fr;gap:12px}
+  .acard{padding:16px 16px 15px}
+  .m-sum{flex-direction:row}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*:before,*:after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="tb-in">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6"/><path d="M22 11h-6"/></svg>
+      </span>
+      <span class="btext"><b>인재지원센터</b><i>채용 지원 · 관리자 데모</i></span>
+    </div>
+    <span class="preview-badge">미리보기 체험</span>
+    <div class="seg" role="tablist" aria-label="화면 전환">
+      <button type="button" class="seg-btn on" data-view="form" role="tab" aria-selected="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>
+        구직자 지원 화면
+      </button>
+      <button type="button" class="seg-btn" data-view="admin" role="tab" aria-selected="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.6"/><rect x="14" y="3" width="7" height="5" rx="1.6"/><rect x="14" y="12" width="7" height="9" rx="1.6"/><rect x="3" y="16" width="7" height="5" rx="1.6"/></svg>
+        대표님 관리자 화면
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- ============ VIEW 1 : 지원 화면 ============ -->
+  <section class="view on" id="view-form" aria-label="구직자 지원 화면">
+    <div class="wrap">
+      <div class="hero">
+        <span class="eyebrow">Recruit · 입사지원</span>
+        <h1>입사지원서</h1>
+        <p>아래 내용을 작성해 주시면 담당자가 확인 후<br>입력하신 연락처로 순차 안내드립니다.</p>
+      </div>
+
+      <div class="note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.4-2.9 7.4-7 9-4.1-1.6-7-4.6-7-9V6l7-3Z"/><path d="m9 12 2 2 4-4"/></svg>
+        <span>지금 보시는 화면은 <b>미리보기 체험판</b>입니다. 실제 도입 시 지원서는 <b>구글 스프레드시트(엑셀)</b>에 실시간으로 저장되어, 관리자 화면에서 바로 확인할 수 있습니다.</span>
+      </div>
+
+      <form id="apply" novalidate autocomplete="on">
+        <div class="card">
+          <div class="card-h">
+            <h2>지원서 작성</h2>
+            <span class="hint"><i>*</i> 필수 항목</span>
+          </div>
+
+          <div class="group">
+            <span class="group-t">기본 정보</span>
+
+            <div class="field" data-f="name">
+              <label class="label" for="f-name">이름 <span class="req">*</span></label>
+              <input class="text" id="f-name" name="name" type="text" placeholder="홍길동" autocomplete="name" maxlength="20">
+              <p class="err-msg">이름을 입력해 주세요.</p>
+            </div>
+
+            <div class="field" data-f="gender">
+              <span class="label">성별 <span class="req">*</span></span>
+              <div class="pills two" role="radiogroup" aria-label="성별">
+                <button type="button" class="pill" data-gender="남성" role="radio" aria-checked="false">남성</button>
+                <button type="button" class="pill" data-gender="여성" role="radio" aria-checked="false">여성</button>
+              </div>
+              <p class="err-msg">성별을 선택해 주세요.</p>
+            </div>
+
+            <div class="field" data-f="age">
+              <label class="label" for="f-age">나이 <span class="req">*</span></label>
+              <div class="input-wrap">
+                <input class="text" id="f-age" name="age" type="text" inputmode="numeric" placeholder="32" maxlength="2" autocomplete="off">
+                <span class="suffix">세</span>
+              </div>
+              <p class="err-msg">나이를 숫자로 입력해 주세요.</p>
+            </div>
+          </div>
+
+          <div class="group">
+            <span class="group-t">연락처 · 근무 조건</span>
+
+            <div class="field" data-f="phone">
+              <label class="label" for="f-phone">연락처 <span class="req">*</span></label>
+              <input class="text" id="f-phone" name="phone" type="tel" inputmode="numeric" placeholder="010-0000-0000" maxlength="13" autocomplete="tel">
+              <p class="err-msg">연락처를 정확히 입력해 주세요. (예: 010-0000-0000)</p>
+            </div>
+
+            <div class="field" data-f="salary">
+              <span class="label">희망급여 <span class="req">*</span></span>
+              <div class="pills chips grid2" role="group" aria-label="희망급여 선택">
+                <button type="button" class="pill" data-salary="월 280~300만">월 280~300만</button>
+                <button type="button" class="pill" data-salary="월 300만 이상">월 300만 이상</button>
+                <button type="button" class="pill" data-salary="일급 15만 이상">일급 15만 이상</button>
+                <button type="button" class="pill" data-salary="면접 후 협의">면접 후 협의</button>
+              </div>
+              <input class="text" id="f-salary-custom" type="text" placeholder="직접 입력 (예: 월 320만 원)" maxlength="30" style="margin-top:8px" autocomplete="off">
+              <p class="help">가까운 조건을 선택하거나 직접 입력해 주세요.</p>
+              <p class="err-msg">희망급여를 선택하거나 직접 입력해 주세요.</p>
+            </div>
+
+            <div class="field" data-f="workType">
+              <span class="label">근무형태 <span class="req">*</span></span>
+              <div class="pills" role="radiogroup" aria-label="근무형태">
+                <button type="button" class="pill" data-work="정규직" role="radio" aria-checked="false">정규직</button>
+                <button type="button" class="pill" data-work="계약직" role="radio" aria-checked="false">계약직</button>
+                <button type="button" class="pill" data-work="주간 고정" role="radio" aria-checked="false">주간 고정</button>
+                <button type="button" class="pill" data-work="주야 교대" role="radio" aria-checked="false">주야 교대</button>
+                <button type="button" class="pill" data-work="단기·일용" role="radio" aria-checked="false">단기·일용</button>
+              </div>
+              <p class="err-msg">근무형태를 선택해 주세요.</p>
+            </div>
+          </div>
+
+          <div class="group">
+            <span class="group-t">경력사항</span>
+
+            <div class="field" data-f="career">
+              <label class="label" for="f-career">경력 <span class="req">*</span></label>
+              <div class="tags" role="group" aria-label="경력 빠른 입력">
+                <button type="button" class="tag" data-tag="신입">신입</button>
+                <button type="button" class="tag" data-tag="생산·제조">생산·제조</button>
+                <button type="button" class="tag" data-tag="물류·포장">물류·포장</button>
+                <button type="button" class="tag" data-tag="지게차">지게차</button>
+                <button type="button" class="tag" data-tag="현장관리">현장관리</button>
+              </div>
+              <textarea class="text" id="f-career" name="career" rows="4" placeholder="예: 생산·제조 3년, 지게차 운전 가능" maxlength="300"></textarea>
+              <p class="help">태그를 누르면 빠르게 입력됩니다. 자유롭게 적어 주셔도 됩니다.</p>
+              <p class="err-msg">경력사항을 입력해 주세요. 신입은 ‘신입’을 눌러 주세요.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card card-agree">
+          <label class="agree" for="f-consent">
+            <input type="checkbox" id="f-consent" name="consent">
+            <span class="agree-t">
+              <b>개인정보 수집 및 이용에 동의합니다. <span class="req">*</span></b>
+              <i>채용 검토 목적으로만 사용되며, 목적 달성 후 파기됩니다.</i>
+            </span>
+          </label>
+          <button type="button" class="policy-toggle" id="policyBtn" aria-expanded="false" aria-controls="policy">
+            수집 항목 · 보유 기간 자세히 보기
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="policy" id="policy" hidden>
+            <b>수집 항목</b> · 이름, 성별, 나이, 연락처, 희망급여, 근무형태, 경력사항<br>
+            <b>수집 목적</b> · 채용 검토 및 면접 일정 안내 연락<br>
+            <b>보유 기간</b> · 채용 절차 종료 후 6개월 (지원자 요청 시 즉시 파기)
+          </div>
+          <p class="err-msg" id="consentErr">개인정보 수집 및 이용에 동의해 주세요.</p>
+        </div>
+
+        <button type="submit" class="submit">지원서 제출하기</button>
+        <p class="form-foot">제출하신 내용은 담당자 확인 후 순차적으로 안내드립니다.</p>
+      </form>
+    </div>
+  </section>
+
+  <!-- ============ VIEW 2 : 관리자 화면 ============ -->
+  <section class="view" id="view-admin" aria-label="대표님 관리자 화면">
+    <div class="wrap-admin">
+      <div class="ahead">
+        <span class="eyebrow">Admin · 지원자 관리</span>
+        <h1>지원자 관리</h1>
+        <p>접수된 지원서를 한 화면에서 확인하고, 진행 상태를 바꾸며 바로 연락하세요.</p>
+      </div>
+
+      <div class="note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg>
+        <span>실제 도입 시 지원서는 <b>구글 스프레드시트(엑셀)</b>에 실시간 저장되고, 이 화면에서 상태 변경과 <b>CSV 다운로드</b>까지 가능합니다.</span>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi accent">
+          <div class="l">전체 지원자</div>
+          <div class="n"><span id="kpi-total">0</span><em>명</em></div>
+        </div>
+        <div class="kpi k2">
+          <div class="l">오늘 신규</div>
+          <div class="n"><span id="kpi-today">0</span><em>명</em></div>
+          <span class="bar"></span>
+        </div>
+        <div class="kpi k3">
+          <div class="l">면접 예정</div>
+          <div class="n"><span id="kpi-interview">0</span><em>명</em></div>
+          <span class="bar"></span>
+        </div>
+        <div class="kpi k4">
+          <div class="l">채용 확정</div>
+          <div class="n"><span id="kpi-hired">0</span><em>명</em></div>
+          <span class="bar"></span>
+        </div>
+      </div>
+
+      <div class="tools">
+        <div class="tools-top">
+          <div class="search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+            <input type="search" id="q" placeholder="이름, 연락처, 경력으로 검색" aria-label="지원자 검색" autocomplete="off">
+          </div>
+          <button type="button" class="csv-btn" id="csvBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M4 20h16"/></svg>
+            엑셀(CSV) 다운로드
+          </button>
+        </div>
+        <div class="filters" id="filters" role="group" aria-label="상태 필터"></div>
+      </div>
+
+      <div class="list-head">
+        <h2>지원자 목록 <span id="listCount">0명</span></h2>
+        <span class="sort">최신 접수순</span>
+      </div>
+      <div class="list" id="list"></div>
+
+      <footer class="afoot">
+        <button type="button" id="resetBtn">데모 데이터 초기화</button>
+        <span>·</span>
+        <span>본 화면은 미리보기용 데모입니다.</span>
+      </footer>
+    </div>
+  </section>
+</main>
+
+<!-- ============ 접수 완료 모달 ============ -->
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="mTitle" aria-describedby="mSub" hidden>
+  <div class="modal">
+    <div class="check" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7"/></svg>
+    </div>
+    <h2 id="mTitle">지원서가 접수되었습니다</h2>
+    <p class="m-sub" id="mSub">담당자가 확인 후 입력하신 연락처로 안내드립니다.</p>
+    <div class="m-sum">
+      <div><span>지원자</span><b id="mName">-</b></div>
+      <div><span>접수 시간</span><b id="mTime">-</b></div>
+    </div>
+    <button type="button" class="m-primary" id="mGo">대표님 관리자 화면에서 방금 접수된 내역 보기 →</button>
+    <button type="button" class="m-ghost" id="mClose">닫기</button>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var LS_KEY = 'recruit_demo_v1';
+  var STATUSES = ['신규접수', '서류검토', '면접예정', '채용확정'];
+  var ST_CLASS = { '신규접수': 's-new', '서류검토': 's-review', '면접예정': 's-int', '채용확정': 's-hire' };
+  var DOT_CLASS = { '신규접수': 'd-new', '서류검토': 'd-review', '면접예정': 'd-int', '채용확정': 'd-hire' };
+
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var pad = function (n) { return String(n).padStart(2, '0'); };
+
+  var state = { entries: [], filter: '전체', q: '', view: 'form', highlightId: null };
+  var sel = { gender: '', salary: '', workType: '' };
+  var lastEntryId = null;
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function uid() {
+    return 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  }
+
+  /* ---------- time ---------- */
+  function isSameDay(a, b) {
+    return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+  }
+  function isToday(d) { return isSameDay(d, new Date()); }
+  function isYesterday(d) {
+    var y = new Date(); y.setDate(y.getDate() - 1); return isSameDay(d, y);
+  }
+  function fmtWhen(iso) {
+    var d = new Date(iso), now = new Date();
+    var mins = (now - d) / 60000;
+    if (mins < 1) return '방금 전';
+    if (mins < 60) return Math.floor(mins) + '분 전';
+    if (isToday(d)) return '오늘 ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+    if (isYesterday(d)) return '어제 ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+    return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+  function fmtStamp(iso) {
+    var d = new Date(iso);
+    if (isToday(d)) return '오늘 ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+    return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+  function fmtFull(iso) {
+    var d = new Date(iso);
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+
+  /* ---------- seed data ---------- */
+  function seedTime(dayOffset, h, m, k) {
+    var d = new Date();
+    d.setDate(d.getDate() - dayOffset);
+    d.setHours(h, m, 0, 0);
+    if (d.getTime() > Date.now() - 5 * 60000) {
+      d.setTime(Date.now() - (25 + k * 40) * 60000);
+    }
+    return d.toISOString();
+  }
+  function demoSeed() {
+    return [
+      {
+        id: uid(), name: '김성호', gender: '남성', age: 41, phone: '010-2841-7735',
+        salary: '월 300만 이상', workType: '주간 고정',
+        career: '생산·제조 8년, 지게차 운전 가능', status: '신규접수',
+        createdAt: seedTime(0, 9, 12, 0)
+      },
+      {
+        id: uid(), name: '이은정', gender: '여성', age: 34, phone: '010-5527-1180',
+        salary: '월 280~300만', workType: '정규직',
+        career: '물류·포장 5년, 현장관리 보조 경험', status: '서류검토',
+        createdAt: seedTime(0, 13, 40, 1)
+      },
+      {
+        id: uid(), name: '박준영', gender: '남성', age: 27, phone: '010-3319-6042',
+        salary: '일급 15만 이상', workType: '단기·일용',
+        career: '신입, 물류·포장 단기 근무 경험', status: '면접예정',
+        createdAt: seedTime(1, 18, 20, 2)
+      },
+      {
+        id: uid(), name: '최미란', gender: '여성', age: 52, phone: '010-8874-2216',
+        salary: '면접 후 협의', workType: '주야 교대',
+        career: '생산·제조 15년, 현장관리 3년', status: '채용확정',
+        createdAt: seedTime(2, 11, 5, 3)
+      }
+    ];
+  }
+
+  /* ---------- storage ---------- */
+  function saveEntries() {
+    try { localStorage.setItem(LS_KEY, JSON.stringify(state.entries)); } catch (e) { /* storage unavailable */ }
+  }
+  function loadEntries() {
+    try {
+      var raw = localStorage.getItem(LS_KEY);
+      if (raw) {
+        var arr = JSON.parse(raw);
+        if (Array.isArray(arr) && arr.length) return arr;
+      }
+    } catch (e) { /* ignore */ }
+    var seed = demoSeed();
+    state.entries = seed;
+    saveEntries();
+    return seed;
+  }
+
+  /* ---------- toast ---------- */
+  var toastTimer = null;
+  function toast(msg) {
+    var t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2800);
+  }
+
+  /* ---------- view switch ---------- */
+  function setView(v, opts) {
+    opts = opts || {};
+    state.view = v;
+    $('#view-form').classList.toggle('on', v === 'form');
+    $('#view-admin').classList.toggle('on', v === 'admin');
+    $$('.seg-btn').forEach(function (b) {
+      var on = b.dataset.view === v;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    document.title = (v === 'admin' ? '지원자 관리' : '입사지원') + ' · 인재지원센터';
+    if (v === 'admin') renderAdmin();
+    try { history.replaceState(null, '', v === 'admin' ? '#admin' : '#form'); } catch (e) { /* ignore */ }
+    if (!opts.keepScroll) window.scrollTo({ top: 0, behavior: 'auto' });
+    closeMenus();
+  }
+
+  /* ---------- admin render ---------- */
+  function renderAdmin() {
+    var total = state.entries.length;
+    var today = state.entries.filter(function (e) { return isToday(new Date(e.createdAt)); }).length;
+    var interview = state.entries.filter(function (e) { return e.status === '면접예정'; }).length;
+    var hired = state.entries.filter(function (e) { return e.status === '채용확정'; }).length;
+    $('#kpi-total').textContent = total;
+    $('#kpi-today').textContent = today;
+    $('#kpi-interview').textContent = interview;
+    $('#kpi-hired').textContent = hired;
+    renderFilters();
+    renderList();
+  }
+
+  function renderFilters() {
+    var counts = { '전체': state.entries.length };
+    STATUSES.forEach(function (s) {
+      counts[s] = state.entries.filter(function (e) { return e.status === s; }).length;
+    });
+    var all = ['전체'].concat(STATUSES);
+    $('#filters').innerHTML = all.map(function (s) {
+      return '<button type="button" class="chip' + (state.filter === s ? ' on' : '') + '" data-filter="' + s + '">' +
+        s + '<span class="c">' + counts[s] + '</span></button>';
+    }).join('');
+  }
+
+  function visibleEntries() {
+    var list = state.entries.slice().sort(function (a, b) {
+      return new Date(b.createdAt) - new Date(a.createdAt);
+    });
+    if (state.filter !== '전체') {
+      list = list.filter(function (e) { return e.status === state.filter; });
+    }
+    var q = state.q.trim().toLowerCase();
+    if (q) {
+      var digits = q.replace(/[^0-9]/g, '');
+      list = list.filter(function (e) {
+        return e.name.toLowerCase().indexOf(q) > -1 ||
+          e.career.toLowerCase().indexOf(q) > -1 ||
+          e.workType.toLowerCase().indexOf(q) > -1 ||
+          e.salary.toLowerCase().indexOf(q) > -1 ||
+          (digits && e.phone.replace(/[^0-9]/g, '').indexOf(digits) > -1) ||
+          String(e.age) === q;
+      });
+    }
+    return list;
+  }
+
+  function cardHTML(e) {
+    var fresh = e.id === state.highlightId;
+    return '<article class="acard' + (fresh ? ' new' : '') + '" data-id="' + e.id + '">' +
+      '<div class="ac-top">' +
+        '<div class="ava" aria-hidden="true">' + esc(e.name.slice(0, 1)) + '</div>' +
+        '<div class="ac-id">' +
+          '<div class="ac-name">' + esc(e.name) + ' <span>' + esc(e.gender.replace('성', '')) + ' · ' + esc(e.age) + '세</span></div>' +
+          '<div class="ac-time">' + fmtWhen(e.createdAt) + ' 접수' + (fresh ? '<span class="fresh">방금 접수</span>' : '') + '</div>' +
+        '</div>' +
+        '<div class="st-wrap">' +
+          '<button type="button" class="st ' + ST_CLASS[e.status] + '" data-menu-btn aria-haspopup="listbox" aria-expanded="false" title="상태 변경">' +
+            esc(e.status) +
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>' +
+          '</button>' +
+          '<div class="menu" role="listbox" aria-label="진행 상태 선택">' +
+            STATUSES.map(function (s) {
+              return '<button type="button" role="option" aria-selected="' + (s === e.status) + '" data-set="' + s + '"' +
+                (s === e.status ? ' class="sel"' : '') + '><i class="dot ' + DOT_CLASS[s] + '"></i>' + s + '</button>';
+            }).join('') +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="ac-fields">' +
+        '<div><span>희망급여</span><b>' + esc(e.salary) + '</b></div>' +
+        '<div><span>근무형태</span><b>' + esc(e.workType) + '</b></div>' +
+      '</div>' +
+      '<p class="ac-career"><span>경력</span>' + esc(e.career) + '</p>' +
+      '<div class="ac-actions">' +
+        '<a class="act call" href="tel:' + esc(e.phone.replace(/[^0-9+]/g, '')) + '">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.6 3.5h3l1.5 4-2 1.5a12.5 12.5 0 0 0 6 6l1.5-2 4 1.5v3a2 2 0 0 1-2.2 2A17 17 0 0 1 4.5 5.7a2 2 0 0 1 2.1-2.2Z"/></svg>전화 걸기</a>' +
+        '<a class="act sms" href="sms:' + esc(e.phone.replace(/[^0-9+]/g, '')) + '">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15a2 2 0 0 1-2 2H8l-4 4V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2Z"/></svg>문자</a>' +
+      '</div>' +
+    '</article>';
+  }
+
+  function renderList() {
+    var list = visibleEntries();
+    $('#listCount').textContent = list.length + '명';
+    var box = $('#list');
+    if (!list.length) {
+      box.innerHTML = '<div class="empty" style="grid-column:1/-1">' +
+        '<div class="e-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg></div>' +
+        '<b>조건에 맞는 지원자가 없습니다</b>' +
+        '<p>검색어나 상태 필터를 바꿔서 다시 확인해 보세요.</p>' +
+        '<button type="button" data-reset-filter>전체 지원자 보기</button>' +
+        '</div>';
+      return;
+    }
+    box.innerHTML = list.map(cardHTML).join('');
+  }
+
+  function closeMenus() {
+    $$('.menu.open').forEach(function (m) { m.classList.remove('open'); });
+    $$('[data-menu-btn]').forEach(function (b) { b.setAttribute('aria-expanded', 'false'); });
+  }
+
+  function setStatus(id, next) {
+    var entry = state.entries.filter(function (e) { return e.id === id; })[0];
+    if (!entry) return;
+    if (entry.status === next) { closeMenus(); return; }
+    entry.status = next;
+    saveEntries();
+    closeMenus();
+    renderAdmin();
+    toast('‘' + entry.name + '’ 님의 상태를 ‘' + next + '’ 상태로 변경했습니다');
+  }
+
+  /* ---------- CSV ---------- */
+  function downloadCSV() {
+    var list = state.entries.slice().sort(function (a, b) {
+      return new Date(b.createdAt) - new Date(a.createdAt);
+    });
+    var rows = [['번호', '접수일시', '이름', '성별', '나이', '연락처', '희망급여', '근무형태', '경력사항', '상태']];
+    list.forEach(function (e, i) {
+      rows.push([list.length - i, fmtFull(e.createdAt), e.name, e.gender, e.age, e.phone, e.salary, e.workType, e.career, e.status]);
+    });
+    var csv = '\uFEFF' + rows.map(function (r) {
+      return r.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(',');
+    }).join('\r\n');
+    var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    var d = new Date();
+    a.href = url;
+    a.download = '지원자목록_' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '.csv';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1200);
+    toast('지원자 ' + list.length + '명의 목록을 CSV로 내려받았습니다');
+  }
+
+  /* ---------- form ---------- */
+  function formatPhone(v) {
+    var d = String(v).replace(/[^0-9]/g, '').slice(0, 11);
+    if (d.length < 4) return d;
+    if (d.length < 7) return d.slice(0, 3) + '-' + d.slice(3);
+    if (d.length < 11) return d.slice(0, 3) + '-' + d.slice(3, 6) + '-' + d.slice(6);
+    return d.slice(0, 3) + '-' + d.slice(3, 7) + '-' + d.slice(7);
+  }
+
+  function setErr(f, msg) {
+    var el = $('.field[data-f="' + f + '"]');
+    if (!el) return;
+    el.classList.add('err');
+    if (msg) { var p = el.querySelector('.err-msg'); if (p) p.textContent = msg; }
+  }
+  function clearErr(f) {
+    var el = $('.field[data-f="' + f + '"]');
+    if (el) el.classList.remove('err');
+  }
+
+  function selectedSalary() {
+    return ($('#f-salary-custom').value.trim() || sel.salary || '').trim();
+  }
+
+  function validate() {
+    var first = null;
+    function fail(f, msg) {
+      setErr(f, msg);
+      if (!first) first = $('.field[data-f="' + f + '"]');
+    }
+    var name = $('#f-name').value.trim();
+    if (name.length < 2) fail('name', '이름을 2자 이상 입력해 주세요.');
+    if (!sel.gender) fail('gender', '성별을 선택해 주세요.');
+    var ageRaw = $('#f-age').value.trim();
+    var age = Number(ageRaw);
+    if (!ageRaw || !Number.isInteger(age) || age < 15 || age > 99) fail('age', '나이를 15~99 사이 숫자로 입력해 주세요.');
+    var phone = $('#f-phone').value.replace(/[^0-9]/g, '');
+    if (!/^01[0-9]{8,9}$/.test(phone)) fail('phone', '연락처를 정확히 입력해 주세요. (예: 010-0000-0000)');
+    var salary = selectedSalary();
+    if (!salary) fail('salary', '희망급여를 선택하거나 직접 입력해 주세요.');
+    if (!sel.workType) fail('workType', '근무형태를 선택해 주세요.');
+    var career = $('#f-career').value.trim();
+    if (!career) fail('career', '경력사항을 입력해 주세요. 신입은 ‘신입’을 눌러 주세요.');
+    var consentErr = $('#consentErr');
+    if (!$('#f-consent').checked) {
+      consentErr.classList.add('show');
+      if (!first) first = consentErr;
+    } else {
+      consentErr.classList.remove('show');
+    }
+    if (first) {
+      first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      var inp = first.querySelector ? first.querySelector('input,textarea') : null;
+      if (inp) { try { inp.focus({ preventScroll: true }); } catch (e) { inp.focus(); } }
+      return null;
+    }
+    return {
+      name: name,
+      gender: sel.gender,
+      age: age,
+      phone: formatPhone(phone),
+      salary: salary,
+      workType: sel.workType,
+      career: career
+    };
+  }
+
+  function resetForm() {
+    $('#apply').reset();
+    sel = { gender: '', salary: '', workType: '' };
+    $$('[data-gender]').forEach(function (b) { b.classList.remove('on'); b.setAttribute('aria-checked', 'false'); });
+    $$('[data-work]').forEach(function (b) { b.classList.remove('on'); b.setAttribute('aria-checked', 'false'); });
+    $$('[data-salary]').forEach(function (b) { b.classList.remove('on'); });
+    $$('[data-tag]').forEach(function (b) { b.classList.remove('on'); });
+    $$('.field.err').forEach(function (f) { f.classList.remove('err'); });
+    $('#consentErr').classList.remove('show');
+    $('#f-salary-custom').value = '';
+    $('#f-age').value = '';
+    $('#f-phone').value = '';
+  }
+
+  /* ---------- modal ---------- */
+  var lastFocus = null;
+  function openModal(entry) {
+    lastEntryId = entry.id;
+    $('#mName').textContent = entry.name;
+    $('#mTime').textContent = fmtStamp(entry.createdAt);
+    var ov = $('#overlay');
+    ov.hidden = false;
+    ov.classList.add('open');
+    document.body.classList.add('lock');
+    lastFocus = document.activeElement;
+    setTimeout(function () { $('#mGo').focus(); }, 30);
+  }
+  function closeModal() {
+    var ov = $('#overlay');
+    ov.classList.remove('open');
+    ov.hidden = true;
+    document.body.classList.remove('lock');
+    if (lastFocus && lastFocus.focus) { try { lastFocus.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
+  }
+
+  function goToNewEntry() {
+    var id = lastEntryId;
+    closeModal();
+    state.filter = '전체';
+    state.q = '';
+    $('#q').value = '';
+    state.highlightId = id;
+    setView('admin', { keepScroll: true });
+    renderAdmin();
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    requestAnimationFrame(function () {
+      var el = $('.acard[data-id="' + id + '"]');
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+    setTimeout(function () {
+      state.highlightId = null;
+      var el = $('.acard[data-id="' + id + '"]');
+      if (el) {
+        el.classList.remove('new');
+        var f = el.querySelector('.fresh');
+        if (f) f.remove();
+      }
+    }, 7000);
+  }
+
+  /* ---------- events ---------- */
+  $$('.seg-btn').forEach(function (b) {
+    b.addEventListener('click', function () { setView(b.dataset.view); });
+  });
+
+  $('#apply').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var data = validate();
+    if (!data) return;
+    var entry = {
+      id: uid(), name: data.name, gender: data.gender, age: data.age,
+      phone: data.phone, salary: data.salary, workType: data.workType,
+      career: data.career, status: '신규접수', createdAt: new Date().toISOString()
+    };
+    state.entries.push(entry);
+    saveEntries();
+    renderAdmin();
+    resetForm();
+    openModal(entry);
+  });
+
+  $$('[data-gender]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      sel.gender = b.dataset.gender;
+      $$('[data-gender]').forEach(function (x) {
+        var on = x === b;
+        x.classList.toggle('on', on);
+        x.setAttribute('aria-checked', on ? 'true' : 'false');
+      });
+      clearErr('gender');
+    });
+  });
+
+  $$('[data-work]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      sel.workType = b.dataset.work;
+      $$('[data-work]').forEach(function (x) {
+        var on = x === b;
+        x.classList.toggle('on', on);
+        x.setAttribute('aria-checked', on ? 'true' : 'false');
+      });
+      clearErr('workType');
+    });
+  });
+
+  $$('[data-salary]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      sel.salary = b.dataset.salary;
+      $('#f-salary-custom').value = '';
+      $$('[data-salary]').forEach(function (x) { x.classList.toggle('on', x === b); });
+      clearErr('salary');
+    });
+  });
+
+  $('#f-salary-custom').addEventListener('input', function () {
+    if (this.value.trim()) {
+      sel.salary = '';
+      $$('[data-salary]').forEach(function (x) { x.classList.remove('on'); });
+    }
+    clearErr('salary');
+  });
+
+  $$('[data-tag]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var ta = $('#f-career');
+      var tag = b.dataset.tag;
+      var parts = ta.value.split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+      var i = parts.indexOf(tag);
+      if (i > -1) parts.splice(i, 1); else parts.push(tag);
+      ta.value = parts.join(', ');
+      syncTags();
+      clearErr('career');
+    });
+  });
+
+  function syncTags() {
+    var parts = $('#f-career').value.split(',').map(function (s) { return s.trim(); });
+    $$('[data-tag]').forEach(function (b) {
+      b.classList.toggle('on', parts.indexOf(b.dataset.tag) > -1);
+    });
+  }
+
+  $('#f-career').addEventListener('input', function () {
+    syncTags();
+    clearErr('career');
+  });
+
+  $('#f-phone').addEventListener('input', function () {
+    var pos = this.selectionStart === this.value.length;
+    this.value = formatPhone(this.value);
+    if (pos) { try { this.setSelectionRange(this.value.length, this.value.length); } catch (e) { /* ignore */ } }
+    clearErr('phone');
+  });
+
+  $('#f-age').addEventListener('input', function () {
+    this.value = this.value.replace(/[^0-9]/g, '').slice(0, 2);
+    clearErr('age');
+  });
+
+  $('#f-name').addEventListener('input', function () { clearErr('name'); });
+
+  $('#f-consent').addEventListener('change', function () {
+    if (this.checked) $('#consentErr').classList.remove('show');
+  });
+
+  $('#policyBtn').addEventListener('click', function () {
+    var on = this.getAttribute('aria-expanded') === 'true';
+    this.setAttribute('aria-expanded', on ? 'false' : 'true');
+    $('#policy').hidden = on;
+  });
+
+  $('#filters').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-filter]');
+    if (!b) return;
+    state.filter = b.dataset.filter;
+    renderFilters();
+    renderList();
+  });
+
+  $('#q').addEventListener('input', function () {
+    state.q = this.value;
+    renderList();
+  });
+
+  $('#list').addEventListener('click', function (ev) {
+    var reset = ev.target.closest('[data-reset-filter]');
+    if (reset) {
+      state.filter = '전체';
+      state.q = '';
+      $('#q').value = '';
+      renderFilters();
+      renderList();
+      return;
+    }
+    var mb = ev.target.closest('[data-menu-btn]');
+    if (mb) {
+      ev.stopPropagation();
+      var card = mb.closest('.acard');
+      var menu = card.querySelector('.menu');
+      var wasOpen = menu.classList.contains('open');
+      closeMenus();
+      if (!wasOpen) {
+        menu.classList.add('open');
+        mb.setAttribute('aria-expanded', 'true');
+      }
+      return;
+    }
+    var sb = ev.target.closest('[data-set]');
+    if (sb) {
+      var c = sb.closest('.acard');
+      setStatus(c.dataset.id, sb.dataset.set);
+    }
+  });
+
+  document.addEventListener('click', function (ev) {
+    if (!ev.target.closest('.st-wrap')) closeMenus();
+  });
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape') {
+      if ($('#overlay').classList.contains('open')) { closeModal(); return; }
+      closeMenus();
+    }
+  });
+
+  $('#csvBtn').addEventListener('click', downloadCSV);
+  $('#mGo').addEventListener('click', goToNewEntry);
+  $('#mClose').addEventListener('click', closeModal);
+  $('#overlay').addEventListener('click', function (ev) {
+    if (ev.target === this) closeModal();
+  });
+
+  $('#resetBtn').addEventListener('click', function () {
+    if (!window.confirm('데모 데이터를 처음 상태로 되돌릴까요? 작성한 지원서는 사라집니다.')) return;
+    try { localStorage.removeItem(LS_KEY); } catch (e) { /* ignore */ }
+    state.entries = loadEntries();
+    state.filter = '전체';
+    state.q = '';
+    $('#q').value = '';
+    state.highlightId = null;
+    renderAdmin();
+    toast('데모 데이터를 초기화했습니다');
+  });
+
+  /* ---------- init ---------- */
+  state.entries = loadEntries();
+  syncTags();
+  var startView = (location.hash === '#admin') ? 'admin' : 'form';
+  setView(startView);
+  renderAdmin();
+})();
+</script>
+</body>
+</html>
