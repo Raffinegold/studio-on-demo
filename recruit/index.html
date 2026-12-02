@@ -27,13 +27,14 @@
   --shadow-pop:0 18px 44px -18px rgba(14,27,51,.38);
 }
 *{margin:0;padding:0;box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:120px}
 body{
   font-family:'P',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
   background:var(--bg); color:var(--ink); font-size:15px; line-height:1.5;
   letter-spacing:-.012em; -webkit-font-smoothing:antialiased;
   min-height:100vh; overflow-x:hidden;
 }
+@supports (overflow:clip){body{overflow-x:clip}}
 body.lock{overflow:hidden}
 button{font-family:inherit}
 a{color:inherit}
@@ -98,6 +99,7 @@ main{padding:20px 16px 60px}
   .seg{order:0;flex:0 0 392px;margin-left:0}
   .seg-btn{height:42px;font-size:13px}
   main{padding:30px 24px 72px}
+  html{scroll-padding-top:92px}
   .wrap{max-width:600px}
 }
 
