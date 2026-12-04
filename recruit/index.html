@@ -342,10 +342,10 @@ input[type=number]{-moz-appearance:textfield}
           <div class="field" data-f="salary">
             <label for="f-salary-custom">희망급여 <i class="reqdot"></i><span class="hint">면접 후 협의 가능</span></label>
             <div class="opt-group">
-              <button type="button" class="opt sm" data-salary="월 250만 이상">월 250만 이상</button>
-              <button type="button" class="opt sm" data-salary="월 280~300만">월 280~300만</button>
-              <button type="button" class="opt sm" data-salary="월 300만 이상">월 300만 이상</button>
-              <button type="button" class="opt sm" data-salary="면접 후 협의">면접 후 협의</button>
+              <button type="button" class="opt sm" data-salary="월 250만 이상" aria-pressed="false">월 250만 이상</button>
+              <button type="button" class="opt sm" data-salary="월 280~300만" aria-pressed="false">월 280~300만</button>
+              <button type="button" class="opt sm" data-salary="월 300만 이상" aria-pressed="false">월 300만 이상</button>
+              <button type="button" class="opt sm" data-salary="면접 후 협의" aria-pressed="false">면접 후 협의</button>
             </div>
             <div class="direct">
               <input id="f-salary-custom" name="salaryCustom" type="text" placeholder="직접 입력 (예: 월 320만)" maxlength="30" enterkeyhint="next">
@@ -412,7 +412,7 @@ input[type=number]{-moz-appearance:textfield}
     </div>
 
     <!-- ============ 접수 완료 ============ -->
-    <div class="done" id="view-done" role="region" aria-live="polite">
+    <div class="done" id="view-done" role="region" aria-live="polite" tabindex="-1">
       <div class="done-ic" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7"/></svg>
       </div>
@@ -528,6 +528,13 @@ input[type=number]{-moz-appearance:textfield}
   function selectedSalary() {
     return ($('#f-salary-custom').value.trim() || sel.salary || '').trim();
   }
+  function cleanText(s) {
+    return String(s)
+      .replace(/\s+([,\u00b7.)])/g, '$1')
+      .replace(/\(\s+/g, '(')
+      .replace(/\s{2,}/g, ' ')
+      .trim();
+  }
 
   /* ---------- validation ---------- */
   function validate() {
@@ -556,7 +563,7 @@ input[type=number]{-moz-appearance:textfield}
 
     if (!sel.workType) fail('workType', '근무형태를 선택해 주세요.');
 
-    var career = $('#f-career').value.trim();
+    var career = cleanText($('#f-career').value);
     if (!career) fail('career', '경력사항을 입력해 주세요. 신입은 ‘신입’을 눌러 주세요.');
 
     if (!$('#f-consent').checked) {
@@ -599,7 +606,10 @@ input[type=number]{-moz-appearance:textfield}
     $('#doneTime').textContent = fmtTime(entry.createdAt);
     $('#view-form').style.display = 'none';
     $('#view-done').classList.add('on');
-    window.scrollTo({ top: 0, behavior: 'auto' });
+    var headH = $('.head').offsetHeight || 52;
+    var sheetTop = document.querySelector('.sheet').getBoundingClientRect().top + window.pageYOffset;
+    window.scrollTo({ top: Math.max(0, sheetTop - headH - 10), behavior: 'auto' });
+    try { $('#view-done').focus({ preventScroll: true }); } catch (e) { /* ignore */ }
     document.title = '접수 완료 · 명천 MYEONG CHUN';
   });
 
@@ -631,9 +641,9 @@ input[type=number]{-moz-appearance:textfield}
   $$('[data-salary]').forEach(function (b) {
     b.addEventListener('click', function () {
       var already = b.classList.contains('on');
-      $$('[data-salary]').forEach(function (x) { x.classList.remove('on'); });
+      $$('[data-salary]').forEach(function (x) { x.classList.remove('on'); x.setAttribute('aria-pressed', 'false'); });
       if (already) { sel.salary = ''; }
-      else { sel.salary = b.dataset.salary; b.classList.add('on'); }
+      else { sel.salary = b.dataset.salary; b.classList.add('on'); b.setAttribute('aria-pressed', 'true'); }
       $('#f-salary-custom').value = '';
       clearErr('salary');
     });
@@ -642,7 +652,7 @@ input[type=number]{-moz-appearance:textfield}
   $('#f-salary-custom').addEventListener('input', function () {
     if (this.value.trim()) {
       sel.salary = '';
-      $$('[data-salary]').forEach(function (x) { x.classList.remove('on'); });
+      $$('[data-salary]').forEach(function (x) { x.classList.remove('on'); x.setAttribute('aria-pressed', 'false'); });
     }
     clearErr('salary');
   });
@@ -688,15 +698,23 @@ input[type=number]{-moz-appearance:textfield}
     if (this.checked) $('#consentWrap').classList.remove('err');
   });
 
+  $('#f-career').addEventListener('blur', function () {
+    this.value = cleanText(this.value);
+  });
+
   $('#againBtn').addEventListener('click', function () {
     $('#apply').reset();
     sel = { gender: '', salary: '', workType: '' };
     $$('.opt').forEach(function (b) { b.classList.remove('on'); });
+    $$('[data-salary]').forEach(function (b) { b.setAttribute('aria-pressed', 'false'); });
     $$('[data-gender],[data-work]').forEach(function (b) { b.setAttribute('aria-checked', 'false'); });
     $$('.field.err').forEach(function (f) { f.classList.remove('err'); });
     $('#consentWrap').classList.remove('err');
     $('#view-done').classList.remove('on');
     $('#view-form').style.display = '';
+    $('#cbody').classList.remove('open');
+    $('#cmore').setAttribute('aria-expanded', 'false');
+    $('#cmore').textContent = '수집 항목과 이용 목적 보기';
     document.title = '채용 지원 · 명천 MYEONG CHUN';
     window.scrollTo({ top: 0, behavior: 'auto' });
     $('#f-name').focus({ preventScroll: true });
