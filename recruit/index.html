@@ -205,6 +205,8 @@ input[type=number]{-moz-appearance:textfield}
 .submit-note{margin-top:11px;text-align:center;font-size:11px;color:var(--muted-2);line-height:1.6;letter-spacing:-.005em}
 
 /* ---------- done ---------- */
+body.submitted .hero{display:none}
+body.submitted .sheet{margin-top:18px}
 .done{display:none;padding:34px 20px 36px}
 .done.on{display:block;animation:rise .32s ease-out both}
 @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -606,9 +608,8 @@ input[type=number]{-moz-appearance:textfield}
     $('#doneTime').textContent = fmtTime(entry.createdAt);
     $('#view-form').style.display = 'none';
     $('#view-done').classList.add('on');
-    var headH = $('.head').offsetHeight || 52;
-    var sheetTop = document.querySelector('.sheet').getBoundingClientRect().top + window.pageYOffset;
-    window.scrollTo({ top: Math.max(0, sheetTop - headH - 10), behavior: 'auto' });
+    document.body.classList.add('submitted');
+    window.scrollTo({ top: 0, behavior: 'auto' });
     try { $('#view-done').focus({ preventScroll: true }); } catch (e) { /* ignore */ }
     document.title = '접수 완료 · 명천 MYEONG CHUN';
   });
@@ -712,6 +713,7 @@ input[type=number]{-moz-appearance:textfield}
     $('#consentWrap').classList.remove('err');
     $('#view-done').classList.remove('on');
     $('#view-form').style.display = '';
+    document.body.classList.remove('submitted');
     $('#cbody').classList.remove('open');
     $('#cmore').setAttribute('aria-expanded', 'false');
     $('#cmore').textContent = '수집 항목과 이용 목적 보기';

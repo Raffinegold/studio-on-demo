@@ -242,7 +242,7 @@ tbody tr:hover{background:#fbfbfc}
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-all;
 }
 .memo-cell:hover{color:var(--ink)}
-.memo-cell.empty{color:#b6bac0;text-decoration:underline;text-underline-offset:2px}
+.memo-cell.is-empty{color:#b6bac0;text-decoration:underline;text-underline-offset:2px}
 .rowacts{display:flex;gap:4px;justify-content:flex-end}
 .iconbtn{
   width:30px;height:30px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--muted);
@@ -285,17 +285,17 @@ tbody tr:hover{background:#fbfbfc}
 .ac-career{margin-top:9px;font-size:11.5px;color:var(--muted);line-height:1.55;word-break:break-all;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .ac-memo{margin-top:8px;padding:7px 9px;border-radius:7px;background:#fbfbfc;border:1px dashed var(--line);font-size:11px;color:var(--muted);line-height:1.5;word-break:break-all;cursor:pointer;text-align:left;width:100%}
-.ac-memo.empty{color:#b6bac0}
+.ac-memo.is-empty{color:#b6bac0}
 .ac-acts{margin-top:11px;padding-top:10px;border-top:1px solid var(--line-2);display:flex;gap:6px}
 .ac-acts .btn{flex:1 1 0;height:34px;font-size:11.5px;padding:0 6px;border-radius:8px}
 .ac-acts .btn.icon-only{flex:0 0 36px;padding:0}
 
 /* empty */
-.empty{padding:54px 20px;text-align:center}
-.empty .ic{width:46px;height:46px;border-radius:50%;background:var(--bg);border:1px solid var(--line);display:grid;place-items:center;margin:0 auto 14px;color:var(--muted-2)}
-.empty b{display:block;font-size:14px;font-weight:800;letter-spacing:-.02em}
-.empty p{margin-top:6px;font-size:11.5px;color:var(--muted);line-height:1.6}
-.empty button{margin-top:14px}
+.empty-state{padding:54px 20px;text-align:center}
+.empty-state .ic{width:46px;height:46px;border-radius:50%;background:var(--bg);border:1px solid var(--line);display:grid;place-items:center;margin:0 auto 14px;color:var(--muted-2)}
+.empty-state b{display:block;font-size:14px;font-weight:800;letter-spacing:-.02em}
+.empty-state p{margin-top:6px;font-size:11.5px;color:var(--muted);line-height:1.6}
+.empty-state button{margin-top:14px}
 
 /* footer */
 .afoot{margin-top:18px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-size:10.5px;color:var(--muted-2)}
@@ -511,7 +511,7 @@ tbody tr:hover{background:#fbfbfc}
         </thead>
         <tbody id="tbody"></tbody>
       </table>
-      <div id="emptyTable" class="empty" hidden>
+      <div id="emptyTable" class="empty-state" hidden>
         <div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg></div>
         <b>조건에 맞는 지원자가 없습니다</b>
         <p>검색어나 진행 상태 필터를 바꿔 보세요.</p>
@@ -520,7 +520,7 @@ tbody tr:hover{background:#fbfbfc}
     </div>
 
     <div class="cards" id="cards"></div>
-    <div id="emptyCards" class="empty" hidden style="background:#fff;border:1px solid var(--line);border-radius:14px">
+    <div id="emptyCards" class="empty-state" hidden style="background:#fff;border:1px solid var(--line);border-radius:14px">
       <div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg></div>
       <b>조건에 맞는 지원자가 없습니다</b>
       <p>검색어나 진행 상태 필터를 바꿔 보세요.</p>
@@ -1048,7 +1048,7 @@ tbody tr:hover{background:#fbfbfc}
       '<td><div class="cond"><b>' + esc(e.salary) + '</b><span>' + esc(e.workType) + '</span></div></td>' +
       '<td><div class="career">' + esc(e.career) + '</div></td>' +
       '<td>' + statusSelect(e.id, e.status) + '</td>' +
-      '<td><button type="button" class="memo-cell' + (e.memo ? '' : ' empty') + '" data-memo="' + esc(e.id) + '">' +
+      '<td><button type="button" class="memo-cell' + (e.memo ? '' : ' is-empty') + '" data-memo="' + esc(e.id) + '">' +
         (e.memo ? esc(e.memo) : '메모 추가') + '</button></td>' +
       '<td><div class="rowacts">' +
         '<a class="iconbtn" href="tel:' + esc(tel) + '" title="전화 걸기" aria-label="' + esc(e.name) + ' 님에게 전화">' +
@@ -1077,7 +1077,7 @@ tbody tr:hover{background:#fbfbfc}
         '<span class="tag"><b>근무</b>' + esc(e.workType) + '</span>' +
       '</div>' +
       '<p class="ac-career">' + esc(e.career) + '</p>' +
-      '<button type="button" class="ac-memo' + (e.memo ? '' : ' empty') + '" data-memo="' + esc(e.id) + '">' +
+      '<button type="button" class="ac-memo' + (e.memo ? '' : ' is-empty') + '" data-memo="' + esc(e.id) + '">' +
         (e.memo ? esc(e.memo) : '관리자 메모 추가') + '</button>' +
       '<div class="ac-acts">' +
         '<a class="btn" href="tel:' + esc(tel) + '">전화</a>' +
